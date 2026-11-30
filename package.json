@@ -1,0 +1,34 @@
+{
+  "name": "teamflowx-mail-worker",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@nestjs/common": "12.5.1",
+    "@nestjs/config": "12.1.1",
+    "@nestjs/core": "12.5.1",
+    "@nestjs/locks": "0.0.6",
+    "@nestjs/mail": "0.0.2",
+    "@nestjs/schedule": "12.0.4",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "bullmq": "6.7.8",
+    "ioredis": "6.0.0",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2"
+  },
+  "scripts": {
+    "build": "prisma generate --config prisma7.config.ts && tsc -p tsconfig.json",
+    "start": "node dist/mail-worker.js"
+  },
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "@types/pg": "8.23.1",
+    "prisma": "7.10.1",
+    "typescript": "6.0.3"
+  }
+}
