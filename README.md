@@ -2,9 +2,26 @@
 
 Worker gửi OTP, thư mời, thư chào mừng và email tổng hợp qua Mailjet Send API v3.1. Worker đọc dữ liệu gửi từ PostgreSQL và xử lý hàng đợi bằng BullMQ trên Redis. Repo này có thể build từ checkout riêng.
 
-## Build và chạy
+## Chạy mail worker local
 
-Dùng Node.js 24.15 trở lên trong nhánh 24.
+Dùng Node.js 24.15 trở lên trong nhánh 24 cùng npm. Khởi động Redis và [hoàn tất migration của backend](https://github.com/convitkeusao/teamflowx-api) trước khi chạy worker.
+
+Nếu đã có Docker, bạn có thể chạy Redis local bằng lệnh sau.
+
+```sh
+docker run --rm --name teamflowx-redis -p 127.0.0.1:6379:6379 redis:7
+```
+
+Trong thư mục `teamflowx-mail-worker`, tạo `.env` nếu chưa có. Dùng `Copy-Item .env.example .env` trong PowerShell hoặc `cp .env.example .env` trên macOS/Linux. Điền các biến sau.
+
+| Biến | Giá trị khi chạy local |
+| --- | --- |
+| `NODE_ENV` | `development` để worker ghi email vào log. |
+| `DATABASE_URL` | Cùng database PostgreSQL với backend. |
+| `REDIS_URL` | `redis://localhost:6379` nếu Redis chạy trên máy với cổng mặc định. |
+| `TOTP_ENCRYPTION_KEY` | Sao chép giá trị từ `.env` của backend. |
+
+Sau khi cấu hình, cài dependency, build và khởi động worker.
 
 ```sh
 npm ci
@@ -12,7 +29,7 @@ npm run build
 npm start
 ```
 
-Chép `.env.example` thành `.env` khi chạy local, hoặc cấu hình các biến bên dưới trong môi trường deploy. Với `NODE_ENV=development`, worker dùng transport ghi log. Chỉ dùng chế độ này với database và Redis phát triển vì nó vẫn xử lý và cập nhật trạng thái các job.
+Để kiểm tra, mở `http://localhost:5173/auth`, nhập địa chỉ email và lấy mã OTP từ tiêu đề thư trong log của worker. Dùng database và Redis dành riêng cho phát triển vì worker cập nhật trạng thái các job ngay cả khi chạy ở chế độ này. Cấu hình Mailjet bên dưới khi cần gửi email thật.
 
 ## Cấu hình production
 
